@@ -1,33 +1,31 @@
-param(
-    [Parameter(Mandatory = $true)][string]$Repo,   # e.g. yourname/bitssh-dist
-    [string]$Tag = "v0.1.0",
-    [string]$Title = "bitssh 0.1.0",
-    [string]$Notes = "bitssh 0.1.0 installers (Windows x64, Linux x86_64, Linux arm64)."
+﻿param(
+    [string]$Repo = 'YangYangyou-Zhang/bitssh-dist',
+    [string]$Tag = 'v0.1.0'
 )
+$ErrorActionPreference = 'Stop'
+$OutputEncoding = New-Object Text.UTF8Encoding($false)
+$zip = Join-Path $PSScriptRoot 'win\bitssh-win-x64.zip'
+if (!(Test-Path -LiteralPath $zip -PathType Leaf)) { throw "Missing Windows build: $zip" }
+$hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+$sums = Join-Path $PSScriptRoot 'sha256sums.txt'
+[IO.File]::WriteAllText($sums, "$hash  bitssh-win-x64.zip`n", [Text.Encoding]::ASCII)
+$notes = @'
+Windows x64: extract the complete bitssh-win-x64.zip and launch bitssh.exe. Requires the system Microsoft Edge WebView2 Evergreen Runtime. Verify with sha256sums.txt.
 
-$ErrorActionPreference = "Stop"
-$root = Split-Path -Parent $PSScriptRoot
+Linux (x86_64 / arm64) is distributed as source, not as executables:
+- 国内 / Gitee: [安装脚本](https://gitee.com/zhangyangyangyou/bitssh/raw/main/install-gitee.sh) · [安装与使用](https://gitee.com/zhangyangyangyou/bitssh/blob/main/README.zh-CN.md)
+- International / GitHub: [installer](https://raw.githubusercontent.com/YangYangyou-Zhang/bitssh/main/install-github.sh) · [installation and usage](https://github.com/YangYangyou-Zhang/bitssh/blob/main/README.en-US.md)
 
-$files = @(
-    (Join-Path $root "win\bitssh-win-x64.zip"),
-    (Join-Path $root "linux\x86_64\bitssh_0.1.0_amd64.deb"),
-    (Join-Path $root "linux\aarch64\bitssh_0.1.0_arm64.deb")
-)
-foreach ($f in $files) {
-    if (-not (Test-Path -LiteralPath $f)) { throw "missing $f" }
-}
-
-$sums = Join-Path $root "sha256sums.txt"
-$lines = foreach ($f in $files) {
-    $name = Split-Path -Leaf $f
-    $hash = (Get-FileHash -LiteralPath $f -Algorithm SHA256).Hash.ToLower()
-    "$hash  $name"
-}
-Set-Content -LiteralPath $sums -Value $lines -Encoding ascii
-
-gh release view $Tag --repo $Repo *> $null
-if ($LASTEXITCODE -eq 0) {
-    gh release upload $Tag @files $sums --repo $Repo --clobber
+[百度网盘 / Baidu mirror](https://pan.baidu.com/s/1m84Fl5vr8ifWX3_YM_AL6A?pwd=yang), code `yang` (manually maintained, not versioned).
+'@
+# Only treat a successful API query with no matching tag as a new release.
+$tags = & gh api --paginate "repos/$Repo/releases?per_page=100" --jq '.[].tag_name'
+if ($LASTEXITCODE) { throw 'Cannot read releases; no changes made' }
+if ($tags -contains $Tag) {
+    & gh release upload $Tag $zip $sums --repo $Repo --clobber
+    if ($LASTEXITCODE) { throw 'Windows asset upload failed' }
+    & gh release edit $Tag --repo $Repo --notes $notes
 } else {
-    gh release create $Tag @files $sums --repo $Repo --title $Title --notes $Notes
+    & gh release create $Tag $zip $sums --repo $Repo --title "bitssh $Tag" --notes $notes
 }
+if ($LASTEXITCODE) { throw 'Release update failed' }

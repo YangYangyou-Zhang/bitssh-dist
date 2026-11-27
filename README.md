@@ -1,40 +1,15 @@
-# bitssh 安装包 / Installers
+# bitssh · 下载 / Downloads
 
-版本 / Version: **0.1.0**
+**仅 Windows 发布二进制。Linux 客户端继续维护，改为从源码安装。** Windows is the only binary release; Linux users install the client from source.
 
-## 下载 / Download
-
-- **GitHub Releases**：`https://github.com/YangYangyou-Zhang/bitssh-dist/releases`
-- **百度网盘 / Baidu Netdisk**：https://pan.baidu.com/s/1m84Fl5vr8ifWX3_YM_AL6A?pwd=yang　提取码 `yang`
-  - 所有版本统一放在该网盘目录，网盘没有版本管理；版本化下载请用 GitHub Releases。
-  - All versions live in this shared folder; the netdisk is not version-managed. Use GitHub Releases for versioned downloads.
-
-> GitHub Releases 与百度网盘地址均已填写。网盘目录会持续放入新版本，但不做版本管理。
-
-## 文件 / Files
-
-| 平台 | 文件 |
+| 平台 / Platform | 安装 / Install |
 | --- | --- |
-| Windows x64 | `win/bitssh-win-x64.zip` |
-| Linux x86_64 | `linux/x86_64/bitssh_0.1.0_amd64.deb`（另有 `bitssh-linux-x86_64.tar.gz` 免安装包） |
-| Linux arm64 | `linux/aarch64/bitssh_0.1.0_arm64.deb`（另有 `bitssh-linux-aarch64.tar.gz` 免安装包） |
+| Windows 10/11 x64 | [GitHub Release v0.1.0](https://github.com/YangYangyou-Zhang/bitssh-dist/releases/tag/v0.1.0) → `bitssh-win-x64.zip` + `sha256sums.txt`。完整解压运行 `bitssh.exe`；依赖系统 [Evergreen WebView2](https://developer.microsoft.com/microsoft-edge/webview2/)。Extract the entire ZIP, keeping `server/` and the loader DLLs alongside the host. |
+| Linux x86_64 / arm64（国内） | 下载 [Gitee 安装脚本](https://gitee.com/zhangyangyangyou/bitssh/raw/main/install-gitee.sh)，查看内容后用普通桌面用户运行 `bash install-gitee.sh`。依赖与使用见[中文说明](https://gitee.com/zhangyangyangyou/bitssh/blob/main/README.zh-CN.md)。 |
+| Linux x86_64 / arm64 (international) | Download the [GitHub installer](https://raw.githubusercontent.com/YangYangyou-Zhang/bitssh/main/install-github.sh), inspect it and run `bash install-github.sh` as your desktop user. See the [English guide](https://github.com/YangYangyou-Zhang/bitssh/blob/main/README.en-US.md) for prerequisites and usage. |
 
-每个架构目录下的 `sha256sums.txt` 是压缩包校验值；发布时也会在 Release 中附一份汇总的 `sha256sums.txt`。
+**首次使用 / First connection:** 新建 SSH 或串口会话 → 保存 → 双击连接。首次 SSH 连接先核对主机指纹。Create and save a session, then double-click it. Verify the SSH host fingerprint before trusting it.
 
-## 发布 / Publishing
+**镜像 / Mirror:** [百度网盘](https://pan.baidu.com/s/1m84Fl5vr8ifWX3_YM_AL6A?pwd=yang)，提取码 `yang`。网盘手动维护，无版本管理；以 GitHub Releases 为准。The mirror is maintained manually and is not versioned.
 
-安装包**不进入 Git 历史**：GitHub 普通仓库单文件上限 100 MB，而这些包为 146–240 MB。请使用 **GitHub Releases** 附件发布。
-
-Windows / Windows PowerShell:
-
-```powershell
-# 需要先安装并登录 GitHub CLI: winget install GitHub.cli; gh auth login
-.\publish_release.ps1 -Repo YangYangyou-Zhang/bitssh-dist -Tag v0.1.0
-```
-
-或手动在 GitHub 网页创建 Release，上传上述 zip/deb（以及可选的 tar.gz）和生成的 `sha256sums.txt`。
-
-## 源码 / Source
-
-- GitHub: `https://github.com/YangYangyou-Zhang/bitssh`
-- Gitee: `https://gitee.com/zhangyangyangyou/bitssh`
+**维护 / Publishing:** 在源码库运行 Windows 构建脚本后，在此仓库运行 `./publish_release.ps1 -Repo YangYangyou-Zhang/bitssh-dist`（需已登录 `gh`）。只上传 Windows ZIP 及其 SHA-256；不把安装包提交到 Git。Linux 脚本和运行所需源码由 [Gitee](https://gitee.com/zhangyangyangyou/bitssh) / [GitHub](https://github.com/YangYangyou-Zhang/bitssh) 源码仓库提供。The release script publishes the Windows ZIP and checksum only; no executable is tracked by Git.
